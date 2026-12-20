@@ -330,6 +330,7 @@ def target_box(summary, picks, notes):
     details = summary.get("target_detail") or [{"fish": t} for t in summary.get("targets", [])]
     for td in details:
         tname, place = td["fish"], td.get("place")
+        places = td.get("places") or ([place] if place else [])  # 候補の釣り場（エリア・施設）を複数あげてもよい
         items = []
         for g in summary.get("groups", []):
             for r in g["fish"]:
@@ -343,8 +344,8 @@ def target_box(summary, picks, notes):
             st = notes.get(it[1], {}).get("fish", {}).get(it[2]["fish"], {}).get("status")
             val = it[2].get("hi_typ") or it[2].get("per100") or it[2].get("days") or 0
             return (it[2].get("minor", False), STATUS.get(st, ("", "", 2))[2], -val)
-        if place:
-            items = [it for it in items if it[1] == place]
+        if places:
+            items = [it for it in items if it[1] in places]
         if td.get("scope"):  # 魚種おまかせ: Claude が選んだ（釣り場×魚種）を並べる
             tp = picks.get("targets", {}).get(tname, {})
             items = []
@@ -374,7 +375,7 @@ def target_box(summary, picks, notes):
                        + (f'<div class="tg-wtline">{wt(r) or "型 情報なし"}</div>' if kind == "ship" else "") + '</a>')
         wk = "月火水木金土日"
         dds = [dt.date.fromisoformat(x) for x in ([td["date"]] if td.get("date") else td.get("dates", []))]
-        when = "・".join(x for x in (place, "・".join(f"{d.month}/{d.day}（{wk[d.weekday()]}）" for d in dds), td.get("time", "")) if x)
+        when = "・".join(x for x in ("か".join(places), "・".join(f"{d.month}/{d.day}（{wk[d.weekday()]}）" for d in dds), td.get("time", "")) if x)
         when = f'<div class="tg-when">{E(when)}</div>' if when else ""
         note = picks.get("targets", {}).get(tname, {})
         note = note.get("summary") if isinstance(note, dict) else note

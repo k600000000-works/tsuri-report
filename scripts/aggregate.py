@@ -427,7 +427,7 @@ def main():
         digest.append("\n# ターゲット（本人が狙いを定めた魚種。picks の targets に総評を書く）\n")
         for t in summary["target_detail"]:
             k = t["fish"]
-            head = "・".join(x for x in (t.get("place"), t.get("date"), "・".join(t.get("dates", [])), t.get("time")) if x)
+            head = "・".join(x for x in (t.get("place"), "か".join(t.get("places", [])), t.get("date"), "・".join(t.get("dates", [])), t.get("time")) if x)
             if t.get("scope") == "陸":
                 digest.append(f"\n## {k}（{head}）\n")
                 digest.append("魚種・釣り場はおまかせ。下の「陸っぱり・施設」から、この日程に向く（釣り場×魚種）を2〜4つ選び、"
@@ -436,6 +436,9 @@ def main():
                               "最近釣った魚種（釣果ゼロの釣行は除く）は避ける。summary では選んだ理由と、行くならどの日・何時ごろかまで書く。\n")
                 continue
             digest.append(f"\n## {k}" + (f"（{head}）" if head else "") + "\n")
+            if t.get("places"):
+                digest.append(f"釣り場は {'か'.join(t['places'])} のどちらか。総評では両方を比べ、この日にどちらが向くかを、数・型（kg）・安定度・最近の傾向と、"
+                              "当日の波・風（海況予報の同じエリア）から理由つきで書く。年始など出船しない船宿が多い時期はその旨も書く。" + chr(10))
             if t.get("place"):
                 digest.append(f"釣り場は {t['place']} に固定。総評はこの釣り場・この日時に絞って、最近の釣れた時間帯・型・釣り方と、当日の風・潮・日の出から見立てを書く。\n")
                 for fa in raw.get("facilities", []):
