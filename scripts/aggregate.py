@@ -17,7 +17,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from daily_gate import target_dates
+
+ROOT =Path(__file__).resolve().parent.parent
 MIN_REPORTS = 2  # 週の報告数がこれ未満の魚種は「参考」扱い
 WEEKS = 5        # 推移を見る週数
 RECENT_DAYS = 60 # 「最近行った」とみなす日数（約2か月）
@@ -420,6 +422,8 @@ def main():
     tp = ROOT / "config" / "targets.json"
     raw_t = json.loads(tp.read_text(encoding="utf-8")).get("targets", []) if tp.exists() else []
     tdet = [t if isinstance(t, dict) else {"fish": t} for t in raw_t]  # {"fish", "place"(固定する釣り場), "date", "time"}
+    # 釣行日を過ぎたターゲットは出さない（日付のないターゲットは出し続ける）
+    tdet = [t for t in tdet if not target_dates(t) or target_dates(t)[-1].isoformat() >= date]
     targets = [t["fish"] if t.get("scope") else norm(t["fish"]) for t in tdet]
     summary["targets"] = targets
     summary["target_detail"] = [{**t, "fish": f} for t, f in zip(tdet, targets)]
